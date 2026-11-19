@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -110,7 +111,7 @@ button{
 <select id="tipoEntrega">
   <option value="">Selecciona una opción</option>
   <option value="bodega">Recoger en bodega - $0</option>
-  <option value="domicilio">Servicio a domicilio - $40</option>
+  <option value="domicilio">Servicio a domicilio - $50</option>
 </select>
 
 <textarea id="nota" placeholder="Nota"></textarea>
@@ -158,7 +159,7 @@ function calcularEnvio(){
   const tipo = document.getElementById("tipoEntrega").value;
 
   if(tipo === "domicilio"){
-    return 40;
+    return 50;
   }
 
   if(tipo === "bodega"){
