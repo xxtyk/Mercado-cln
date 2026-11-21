@@ -91,16 +91,45 @@ app.get("/api/visitas-hoy", async (_req, res) => {
 app.use("/api", router);
 app.use("/api", vendedores);
 
-// 🔥 SITEMAP PARA GOOGLE
-app.get("/sitemap.xml", (_req, res) => {
-  res.type("application/xml");
+// 🔥 SITEMAP AUTOMÁTICO PARA GOOGLE
+app.get("/sitemap.xml", async (_req, res) => {
+  try {
 
-  res.send(`<?xml version="1.0" encoding="UTF-8"?>
+    const resultado = await pool.query(`
+      SELECT id
+      FROM productos
+      WHERE activo = TRUE
+      ORDER BY id
+    `);
+
+    const BASE = "https://mercado-cln-1.onrender.com";
+
+    const urls = [
+      `${BASE}/`,
+      ...resultado.rows.map(
+        (producto) =>
+          `${BASE}/producto.html?id=${encodeURIComponent(producto.id)}`
+      )
+    ];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://mercado-cln-1.onrender.com/</loc>
-  </url>
-</urlset>`);
+${urls.map(url => `  <url>
+    <loc>${url}</loc>
+  </url>`).join("\n")}
+</urlset>`;
+
+    res.set("Cache-Control", "no-cache");
+    res.type("application/xml");
+    res.send(xml);
+
+  } catch (error) {
+
+    console.error("ERROR GENERANDO SITEMAP:", error);
+
+    res.status(500).send("Error generando sitemap");
+
+  }
 });
 
 // 🔥 ARCHIVOS PÚBLICOS (CATÁLOGO)
