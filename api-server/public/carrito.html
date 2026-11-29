@@ -1,176 +1,112 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carrito</title>
-
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#000000">
 
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  font-family:Arial, sans-serif;
-  background:#f5f5f5;
-  color:#111;
-}
-
-.barra{
-  background:#000;
-  color:#fff;
-  padding:16px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  position:sticky;
-  top:0;
-}
-
-.volver{
-  position:absolute;
-  left:14px;
-  color:#fff;
-  text-decoration:none;
-  font-size:28px;
-}
-
-.contenedor{
-  padding:12px;
-}
-
-.item{
-  background:#fff;
-  padding:14px;
-  margin-bottom:10px;
-  border-radius:14px;
-}
-
-.total{
-  font-size:22px;
-  font-weight:bold;
-  background:#fff;
-  padding:14px;
-  border-radius:14px;
-  margin-bottom:12px;
-}
-
-.bloque{
-  background:#fff;
-  padding:14px;
-  margin-bottom:12px;
-  border-radius:14px;
-}
-
-input, textarea, select{
-  width:100%;
-  padding:12px;
-  border-radius:10px;
-  border:1px solid #ddd;
-  margin-top:8px;
-}
-
-button{
-  width:100%;
-  padding:14px;
-  background:#18c10f;
-  color:#fff;
-  border:none;
-  border-radius:12px;
-  font-size:18px;
-  font-weight:bold;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#111}
+.barra{background:#000;color:#fff;padding:16px;text-align:center;position:sticky;top:0}
+.volver{position:absolute;left:14px;top:8px;color:#fff;text-decoration:none;font-size:28px}
+.contenedor{padding:12px}
+.item,.total,.bloque{background:#fff;padding:14px;margin-bottom:12px;border-radius:14px}
+.total{font-size:22px;font-weight:bold}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;margin-top:8px}
+button{width:100%;padding:14px;background:#18c10f;color:#fff;border:none;border-radius:12px;font-size:18px;font-weight:bold}
+button:disabled{background:#999}
+.aviso{background:#e8f5e9;color:#1b5e20;padding:14px;margin-top:12px;border-radius:12px;text-align:center;font-size:17px;font-weight:bold}
+#confirmacion{display:none;position:fixed;inset:0;background:#000c;z-index:99999;align-items:center;justify-content:center;padding:16px}
+.cuadro{background:white;padding:22px;border-radius:20px;text-align:center;width:100%;max-width:420px;max-height:95vh;overflow:auto;font-size:18px}
+.cuadro h2{color:#16852e;font-size:24px}
+.palomita{font-size:65px;color:#16852e}
+.progreso{height:8px;background:#18a83b;border-radius:10px;margin-top:15px;animation:tiempo 8s linear forwards}
+@keyframes tiempo{from{width:100%}to{width:0%}}
 </style>
 </head>
 
 <body>
 
 <div class="barra">
-  <a class="volver" href="javascript:history.back()">←</a>
-  <div>🛒 Carrito</div>
+<a class="volver" href="javascript:history.back()">←</a>
+🛒 Carrito
 </div>
 
 <div class="contenedor">
-
 <div id="lista"></div>
-
 <div class="total" id="total"></div>
 
 <div class="bloque">
-
 <input id="nombre" placeholder="Nombre">
-
 <input id="telefono" placeholder="Teléfono">
-
 <input id="direccion" placeholder="Dirección">
 
 <label>Tipo de entrega</label>
 
 <select id="tipoEntrega">
-  <option value="">Selecciona una opción</option>
-  <option value="bodega">Recoger en bodega - $0</option>
-  <option value="domicilio">Servicio a domicilio - $50</option>
+<option value="">Selecciona una opción</option>
+<option value="bodega">Recoger en bodega - $0</option>
+<option value="domicilio">Servicio a domicilio - $50</option>
 </select>
 
 <textarea id="nota" placeholder="Nota"></textarea>
-
 </div>
 
-<button onclick="finalizar()">
-  FINALIZAR PEDIDO
+<button id="btnFinalizar" onclick="finalizar()">
+FINALIZAR PEDIDO
 </button>
 
-<div style="
-  margin-top:12px;
-  text-align:center;
-  font-size:17px;
-  font-weight:bold;
-  line-height:1.4;
-  color:#1b5e20;
-  background:#e8f5e9;
-  padding:14px;
-  border-radius:12px;
-">
-  📲 El repartidor te mandará WhatsApp para ponerse de acuerdo con la entrega
-  <br><br>
-  💵 Pagas al recibir tu producto
+<div class="aviso">
+📲 El repartidor te mandará WhatsApp para ponerse de acuerdo con la entrega.
+<br><br>
+💵 Pagas al recibir tu producto.
+</div>
 </div>
 
+<div id="confirmacion" role="dialog" aria-modal="true">
+<div class="cuadro">
+<div class="palomita">✅</div>
+
+<h2>¡PEDIDO ENVIADO CORRECTAMENTE!</h2>
+
+<p>📲 Espera el WhatsApp del repartidor para ponerse de acuerdo sobre la entrega.</p>
+
+<p><b>🚚 Entregamos el mismo día.</b></p>
+
+<p><b>💵 Pagas hasta que tengas el producto en tus manos.</b></p>
+
+<p>Gracias por comprar en Mercado en Línea Culiacán.</p>
+
+<small>Regresando al catálogo...</small>
+<div id="progreso"></div>
+</div>
 </div>
 
 <script>
 
+let enviando = false;
+
+function valor(id){
+  return document.getElementById(id).value.trim();
+}
+
 function obtener(){
-  return JSON.parse(
-    localStorage.getItem("carrito") || "[]"
-  );
+  return JSON.parse(localStorage.getItem("carrito") || "[]");
 }
 
 function guardar(data){
-  localStorage.setItem(
-    "carrito",
-    JSON.stringify(data)
-  );
+  localStorage.setItem("carrito", JSON.stringify(data));
 }
 
 function calcularEnvio(){
-  const tipo = document.getElementById("tipoEntrega").value;
-
-  if(tipo === "domicilio"){
-    return 50;
-  }
-
-  if(tipo === "bodega"){
-    return 0;
-  }
-
-  return 0;
+  return valor("tipoEntrega") === "domicilio" ? 50 : 0;
 }
 
 function textoEntrega(){
-  const tipo = document.getElementById("tipoEntrega").value;
+  const tipo = valor("tipoEntrega");
 
   if(tipo === "domicilio"){
     return "Servicio a domicilio";
@@ -186,35 +122,38 @@ function textoEntrega(){
 function cargar(){
   const carrito = obtener();
   const cont = document.getElementById("lista");
-
   let total = 0;
 
   cont.innerHTML = "";
 
   carrito.forEach((p,i)=>{
+    total += p.precio * p.cantidad;
 
-    const subtotal = p.precio * p.cantidad;
-    total += subtotal;
+    const item = document.createElement("div");
+    item.className = "item";
 
-    cont.innerHTML += `
-      <div class="item">
-        <b>${p.nombre}</b>
-        <br><br>
-        $${p.precio} x ${p.cantidad}
-        <br><br>
-        <button onclick="eliminar(${i})">
-          Eliminar
-        </button>
-      </div>
-    `;
+    const titulo = document.createElement("b");
+    titulo.textContent = p.nombre;
+
+    const precio = document.createElement("p");
+    precio.textContent = "$" + p.precio + " x " + p.cantidad;
+
+    const boton = document.createElement("button");
+    boton.textContent = "Eliminar";
+    boton.onclick = ()=>eliminar(i);
+
+    item.append(titulo, precio, boton);
+    cont.appendChild(item);
   });
 
-  document.getElementById("total").innerHTML =
+  document.getElementById("total").textContent =
     "Total: $" + (total + calcularEnvio());
 }
 
 function eliminar(i){
-  let carrito = obtener();
+  if(enviando) return;
+
+  const carrito = obtener();
   carrito.splice(i,1);
   guardar(carrito);
   cargar();
@@ -222,21 +161,16 @@ function eliminar(i){
 
 async function finalizar(){
 
-  const nombre = document.getElementById("nombre").value.trim();
-  const telefono = document.getElementById("telefono").value.trim();
-  const direccion = document.getElementById("direccion").value.trim();
-  const nota = document.getElementById("nota").value.trim();
-  const tipo = document.getElementById("tipoEntrega").value;
+  if(enviando) return;
 
+  const nombre = valor("nombre");
+  const telefono = valor("telefono");
+  const direccion = valor("direccion");
+  const nota = valor("nota");
+  const tipo = valor("tipoEntrega");
   const carrito = obtener();
-  const envio = calcularEnvio();
 
-  const subtotal = carrito.reduce(
-    (s,p)=>s+(p.precio*p.cantidad),
-    0
-  );
-
-  if(carrito.length === 0){
+  if(!carrito.length){
     alert("Tu carrito está vacío");
     return;
   }
@@ -252,7 +186,7 @@ async function finalizar(){
   }
 
   if(!tipo){
-    alert("Elige tipo de entrega para continuar");
+    alert("Elige tipo de entrega");
     return;
   }
 
@@ -260,6 +194,12 @@ async function finalizar(){
     alert("Escribe la dirección para servicio a domicilio");
     return;
   }
+
+  const envio = calcularEnvio();
+
+  const subtotal = carrito.reduce(
+    (s,p)=>s+(p.precio*p.cantidad),0
+  );
 
   const pedido = {
     nombre,
@@ -273,6 +213,12 @@ async function finalizar(){
     total: subtotal + envio
   };
 
+  const boton = document.getElementById("btnFinalizar");
+
+  enviando = true;
+  boton.disabled = true;
+  boton.textContent = "ENVIANDO PEDIDO...";
+
   try{
 
     const respuesta = await fetch("/api/pedidos",{
@@ -280,27 +226,45 @@ async function finalizar(){
       headers:{
         "Content-Type":"application/json"
       },
-      body: JSON.stringify(pedido)
+      body:JSON.stringify(pedido)
     });
 
-    if(!respuesta.ok){
-      throw new Error("No se pudo enviar el pedido");
+    const resultado = await respuesta.json();
+
+    if(!respuesta.ok || resultado.ok !== true){
+      throw new Error("Pedido no confirmado");
     }
-
-    localStorage.removeItem("carrito");
-
-    window.location.href = "/pedido-recibido.html";
 
   }catch(error){
 
-    alert("No se pudo enviar el pedido. Intenta nuevamente.");
+    alert("No se pudo confirmar el pedido. Consulta si fue recibido antes de enviarlo nuevamente.");
 
+    enviando = false;
+    boton.disabled = false;
+    boton.textContent = "FINALIZAR PEDIDO";
+
+    return;
   }
+
+  localStorage.removeItem("carrito");
+
+  boton.textContent = "PEDIDO ENVIADO";
+
+  document.getElementById("confirmacion").style.display = "flex";
+
+  document.getElementById("progreso").className = "progreso";
+
+  document.body.style.overflow = "hidden";
+
+  setTimeout(function(){
+
+    window.location.replace("/");
+
+  },8000);
 }
 
-document
-.getElementById("tipoEntrega")
-.addEventListener("change", cargar);
+document.getElementById("tipoEntrega")
+.addEventListener("change",cargar);
 
 cargar();
 
