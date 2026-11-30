@@ -13,7 +13,7 @@ body{
   font-family:Arial,sans-serif;
   background:#f4f4f4;
   color:#111;
-  padding-bottom:40px;
+  padding-bottom:68px;
 }
 
 .topbar{
@@ -139,19 +139,53 @@ body{
   font-weight:bold;
 }
 
+/* BOTON VERDE HACER PEDIDO */
+
 .carrito{
   position:fixed;
-  bottom:90px;
+  bottom:12px;
   right:15px;
-  background:#18d85b;
+  width:190px;
+  height:44px;
+  background:#16a817;
   color:#fff;
-  padding:14px 20px;
-  border-radius:50px;
+  border-radius:12px;
   text-decoration:none;
   z-index:999;
-  font-size:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:13px;
   font-weight:bold;
   box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+
+.icono-carrito{
+  font-size:21px;
+}
+
+.contador-carrito{
+  background:#fff;
+  color:#168b36;
+  min-width:24px;
+  height:24px;
+  padding:0 4px;
+  border-radius:50px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  font-weight:bold;
+}
+
+.texto-carrito{
+  white-space:nowrap;
+}
+
+.flecha-carrito{
+  font-size:22px;
+  line-height:1;
 }
 
 .empty{
@@ -176,7 +210,12 @@ body{
   <div class="empty">Cargando productos...</div>
 </div>
 
-<a href="/carrito.html" class="carrito" id="btnCarrito">🛒 (0)</a>
+<a href="/carrito.html" class="carrito" id="btnCarrito">
+  <span class="icono-carrito">🛒</span>
+  <span class="contador-carrito" id="contadorCarrito">0</span>
+  <span class="texto-carrito">HACER PEDIDO</span>
+  <span class="flecha-carrito">›</span>
+</a>
 
 <script>
 const params = new URLSearchParams(window.location.search);
@@ -196,8 +235,11 @@ function setCarrito(c){
 function actualizarCarrito(){
   const c = getCarrito();
   const total = c.reduce((a,b)=>a + Number(b.cantidad || 0), 0);
-  const btn = document.getElementById("btnCarrito");
-  if(btn) btn.innerText = "🛒 (" + total + ")";
+  const contador = document.getElementById("contadorCarrito");
+
+  if(contador){
+    contador.textContent = total;
+  }
 }
 
 function cantidadActual(id){
@@ -224,6 +266,7 @@ function cambiar(id, valor){
     });
   } else if(i !== -1){
     c[i].cantidad = Number(c[i].cantidad || 0) + valor;
+
     if(c[i].cantidad <= 0){
       c.splice(i, 1);
     }
@@ -291,23 +334,32 @@ function render(){
 
     cont.innerHTML += `
       <div class="card">
+
         <a class="link-producto" href="${link}">
+
           ${img
             ? `<img src="${img}" class="card-img">`
             : `<div class="no-img">📦</div>`
           }
 
           <div class="nombre">${p.nombre}</div>
+
           <div class="precio">$${Number(p.precio || 0).toFixed(2)}</div>
+
         </a>
 
         <button class="ver-btn" onclick="window.location.href='${link}'">🛒 Ver / Comprar</button>
 
         <div class="cantidad-temu">
+
           <button onclick="cambiar('${String(p.id)}',-1)">−</button>
+
           <span>${cantidadActual(p.id)}</span>
+
           <button onclick="cambiar('${String(p.id)}',1)">+</button>
+
         </div>
+
       </div>
     `;
   });
