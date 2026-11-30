@@ -1,14 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carrito</title>
 
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#000000">
-
 <style>
-*{box-sizing:border-box}
+*{ box-sizing:border-box; }
 
 body{
   margin:0;
@@ -20,289 +18,326 @@ body{
 .barra{
   background:#000;
   color:#fff;
-  padding:16px;
+  padding:14px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 2px 8px rgba(0,0,0,0.18);
+}
+
+.barra-izq{ display:flex; align-items:center; gap:12px; }
+.barra a{ color:#fff; text-decoration:none; font-size:24px; line-height:1; }
+.barra h1{ margin:0; font-size:20px; }
+
+.contenedor{
+  max-width:700px;
+  margin:0 auto;
+  padding:12px;
+  padding-bottom:230px;
+}
+
+.aviso-pago{
+  background:#000;
+  color:#fff;
+  text-align:center;
+  padding:12px;
+  font-size:19px;
+  font-weight:bold;
+  border-radius:14px;
+  margin-bottom:12px;
+}
+
+.card{
+  background:#fff;
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:12px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.08);
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.card img{
+  width:90px;
+  height:90px;
+  object-fit:cover;
+  border-radius:12px;
+  background:#ececec;
+  flex-shrink:0;
+}
+
+.sin-foto{
+  width:90px;
+  height:90px;
+  border-radius:12px;
+  background:#ececec;
   display:flex;
   align-items:center;
   justify-content:center;
-  position:sticky;
-  top:0;
+  color:#666;
+  font-size:12px;
+  flex-shrink:0;
 }
 
-.volver{
-  position:absolute;
-  left:14px;
-  color:#fff;
-  text-decoration:none;
-  font-size:28px;
-}
+.info{ flex:1; min-width:0; }
+.nombre{ font-size:17px; font-weight:bold; margin-bottom:8px; line-height:1.3; }
+.detalle{ color:#444; font-size:14px; margin-bottom:4px; }
+.total-item{ color:#2e7d32; font-size:18px; font-weight:bold; margin-top:6px; }
 
-.contenedor{
-  padding:12px;
-}
+.controles{ display:flex; align-items:center; gap:8px; margin-top:8px; }
 
-.item{
-  background:#fff;
-  padding:14px;
-  margin-bottom:10px;
-  border-radius:14px;
-}
-
-.total{
-  font-size:22px;
-  font-weight:bold;
-  background:#fff;
-  padding:14px;
-  border-radius:14px;
-  margin-bottom:12px;
-}
-
-.bloque{
-  background:#fff;
-  padding:14px;
-  margin-bottom:12px;
-  border-radius:14px;
-}
-
-input, textarea, select{
-  width:100%;
-  padding:12px;
+.btn-cantidad{
+  width:34px;
+  height:34px;
+  border:none;
   border-radius:10px;
-  border:1px solid #ddd;
+  background:#000;
+  color:#fff;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.btn-eliminar{
+  border:none;
+  border-radius:10px;
+  background:#c62828;
+  color:#fff;
+  padding:10px 12px;
+  font-size:13px;
+  font-weight:bold;
+  cursor:pointer;
   margin-top:8px;
 }
 
-button{
-  width:100%;
+.vacio{
+  background:#fff;
+  border-radius:16px;
+  padding:24px;
+  text-align:center;
+  box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.resumen{
+  position:fixed;
+  left:10px;
+  right:10px;
+  bottom:12px;
+  background:#fff;
+  border-radius:18px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.15);
   padding:14px;
-  background:#18c10f;
-  color:#fff;
-  border:none;
-  border-radius:12px;
+}
+
+.linea{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
   font-size:18px;
   font-weight:bold;
 }
+
+.btn-finalizar{
+  display:block;
+  width:100%;
+  text-align:center;
+  text-decoration:none;
+  background:#1976d2;
+  color:#fff;
+  border:none;
+  border-radius:14px;
+  padding:15px;
+  font-size:18px;
+  font-weight:bold;
+}
+
+.mensaje-confianza{
+  margin-top:12px;
+  border:1px solid #2e7d32;
+  border-radius:14px;
+  padding:12px;
+  background:#fafffa;
+  color:#111;
+  font-size:15px;
+  line-height:1.4;
+}
+
+.mensaje-confianza div{
+  margin-bottom:8px;
+}
+
+.mensaje-confianza div:last-child{
+  margin-bottom:0;
+}
+
+.mensaje-confianza strong{
+  color:#188a25;
+}
+
+.btn-vaciar{
+  display:block;
+  width:100%;
+  text-align:center;
+  text-decoration:none;
+  background:#666;
+  color:#fff;
+  border:none;
+  border-radius:14px;
+  padding:12px;
+  font-size:15px;
+  font-weight:bold;
+  margin-top:10px;
+  cursor:pointer;
+}
 </style>
 </head>
-
 <body>
 
 <div class="barra">
-  <a class="volver" href="javascript:history.back()">←</a>
-  <div>🛒 Carrito</div>
+  <div class="barra-izq">
+    <a href="javascript:history.back()">←</a>
+    <h1>Carrito</h1>
+  </div>
 </div>
 
-<div class="contenedor">
+<div class="contenedor" id="contenedor"></div>
 
-<div id="lista"></div>
+<div class="resumen" id="resumen" style="display:none;">
+  <div class="linea">
+    <span>Subtotal</span>
+    <span id="subtotal">$0.00</span>
+  </div>
 
-<div class="total" id="total"></div>
+  <a href="/datos_entrega.html" class="btn-finalizar">
+    Continuar pedido
+  </a>
 
-<div class="bloque">
+  <div class="mensaje-confianza">
+    <div>📲 El repartidor te mandará <strong>WhatsApp</strong> para ponerse de acuerdo con la entrega</div>
+    <div>💵 <strong>Pagas al recibir tu producto</strong></div>
+  </div>
 
-<input id="nombre" placeholder="Nombre">
-
-<input id="telefono" placeholder="Teléfono">
-
-<input id="direccion" placeholder="Dirección">
-
-<label>Tipo de entrega</label>
-
-<select id="tipoEntrega">
-  <option value="">Selecciona una opción</option>
-  <option value="bodega">Recoger en bodega - $0</option>
-  <option value="domicilio">Servicio a domicilio - $50</option>
-</select>
-
-<textarea id="nota" placeholder="Nota"></textarea>
-
-</div>
-
-<button onclick="finalizar()">
-  FINALIZAR PEDIDO
-</button>
-
-<div style="
-  margin-top:12px;
-  text-align:center;
-  font-size:17px;
-  font-weight:bold;
-  line-height:1.4;
-  color:#1b5e20;
-  background:#e8f5e9;
-  padding:14px;
-  border-radius:12px;
-">
-  📲 El repartidor te mandará WhatsApp para ponerse de acuerdo con la entrega
-  <br><br>
-  💵 Pagas al recibir tu producto
-</div>
-
+  <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar carrito</button>
 </div>
 
 <script>
-
-function obtener(){
-  return JSON.parse(
-    localStorage.getItem("carrito") || "[]"
-  );
+function getCarrito() {
+  return JSON.parse(localStorage.getItem("carrito") || "[]");
 }
 
-function guardar(data){
-  localStorage.setItem(
-    "carrito",
-    JSON.stringify(data)
-  );
+function setCarrito(carrito) {
+  localStorage.setItem("carrito", JSON.stringify(carrito));
+  renderCarrito();
 }
 
-function calcularEnvio(){
-  const tipo = document.getElementById("tipoEntrega").value;
-
-  if(tipo === "domicilio"){
-    return 50;
-  }
-
-  if(tipo === "bodega"){
-    return 0;
-  }
-
-  return 0;
+function formatoDinero(valor) {
+  return "$" + Number(valor || 0).toFixed(2);
 }
 
-function textoEntrega(){
-  const tipo = document.getElementById("tipoEntrega").value;
+function cambiarCantidad(id, cambio) {
+  const carrito = getCarrito();
+  const index = carrito.findIndex(item => String(item.id) === String(id));
 
-  if(tipo === "domicilio"){
-    return "Servicio a domicilio";
+  if (index === -1) return;
+
+  carrito[index].cantidad = Number(carrito[index].cantidad || 0) + cambio;
+
+  if (carrito[index].cantidad <= 0) {
+    carrito.splice(index, 1);
   }
 
-  if(tipo === "bodega"){
-    return "Recoger en bodega";
-  }
-
-  return "";
+  setCarrito(carrito);
 }
 
-function cargar(){
-  const carrito = obtener();
-  const cont = document.getElementById("lista");
+function eliminarItem(id) {
+  const carrito = getCarrito().filter(item => String(item.id) !== String(id));
+  setCarrito(carrito);
+}
 
-  let total = 0;
+function vaciarCarrito() {
+  localStorage.removeItem("carrito");
+  renderCarrito();
+}
 
-  cont.innerHTML = "";
+function renderCarrito() {
+  const carrito = getCarrito();
+  const contenedor = document.getElementById("contenedor");
+  const resumen = document.getElementById("resumen");
+  const subtotalEl = document.getElementById("subtotal");
 
-  carrito.forEach((p,i)=>{
+  contenedor.innerHTML = "";
 
-    const subtotal = p.precio * p.cantidad;
-    total += subtotal;
-
-    cont.innerHTML += `
-      <div class="item">
-        <b>${p.nombre}</b>
-        <br><br>
-        $${p.precio} x ${p.cantidad}
-        <br><br>
-        <button onclick="eliminar(${i})">
-          Eliminar
-        </button>
+  if (!carrito.length) {
+    resumen.style.display = "none";
+    contenedor.innerHTML = `
+      <div class="vacio">
+        <h2>Tu carrito está vacío</h2>
+        <p>Agrega productos para continuar.</p>
+        <a href="javascript:history.back()" class="btn-finalizar" style="margin-top:14px;">Ir a comprar</a>
       </div>
     `;
+    return;
+  }
+
+  contenedor.innerHTML = `
+    <div class="aviso-pago">
+      🚚 Entrega el mismo día · 💵 Pagas al recibir
+    </div>
+  `;
+
+  let subtotal = 0;
+
+  carrito.forEach(item => {
+    const precio = Number(item.precio || 0);
+    const cantidad = Number(item.cantidad || 0);
+    const total = precio * cantidad;
+    subtotal += total;
+
+    const foto = item.imagen || item.foto || "";
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      ${foto
+        ? `<img src="${foto}" alt="${escapeHtml(item.nombre || "")}">`
+        : `<div class="sin-foto">Sin imagen</div>`
+      }
+
+      <div class="info">
+        <div class="nombre">${escapeHtml(item.nombre || "")}</div>
+        <div class="detalle">Cantidad: ${cantidad}</div>
+        <div class="detalle">Precio: ${formatoDinero(precio)}</div>
+        <div class="total-item">${formatoDinero(total)}</div>
+
+        <div class="controles">
+          <button class="btn-cantidad" onclick="cambiarCantidad('${String(item.id)}', -1)">-</button>
+          <button class="btn-cantidad" onclick="cambiarCantidad('${String(item.id)}', 1)">+</button>
+        </div>
+
+        <button class="btn-eliminar" onclick="eliminarItem('${String(item.id)}')">Eliminar</button>
+      </div>
+    `;
+    contenedor.appendChild(card);
   });
 
-  document.getElementById("total").innerHTML =
-    "Total: $" + (total + calcularEnvio());
+  subtotalEl.textContent = formatoDinero(subtotal);
+  resumen.style.display = "block";
 }
 
-function eliminar(i){
-  let carrito = obtener();
-  carrito.splice(i,1);
-  guardar(carrito);
-  cargar();
+function escapeHtml(valor) {
+  return String(valor || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
-async function finalizar(){
-
-  const nombre = document.getElementById("nombre").value.trim();
-  const telefono = document.getElementById("telefono").value.trim();
-  const direccion = document.getElementById("direccion").value.trim();
-  const nota = document.getElementById("nota").value.trim();
-  const tipo = document.getElementById("tipoEntrega").value;
-
-  const carrito = obtener();
-  const envio = calcularEnvio();
-
-  const subtotal = carrito.reduce(
-    (s,p)=>s+(p.precio*p.cantidad),
-    0
-  );
-
-  if(carrito.length === 0){
-    alert("Tu carrito está vacío");
-    return;
-  }
-
-  if(!nombre){
-    alert("Escribe tu nombre");
-    return;
-  }
-
-  if(!telefono){
-    alert("Escribe tu teléfono");
-    return;
-  }
-
-  if(!tipo){
-    alert("Elige tipo de entrega para continuar");
-    return;
-  }
-
-  if(tipo === "domicilio" && !direccion){
-    alert("Escribe la dirección para servicio a domicilio");
-    return;
-  }
-
-  const pedido = {
-    nombre,
-    telefono,
-    direccion,
-    nota,
-    entrega: textoEntrega(),
-    productos: carrito,
-    subtotal,
-    envio,
-    total: subtotal + envio
-  };
-
-  try{
-
-    const respuesta = await fetch("/api/pedidos",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body: JSON.stringify(pedido)
-    });
-
-    if(!respuesta.ok){
-      throw new Error("No se pudo enviar el pedido");
-    }
-
-    localStorage.removeItem("carrito");
-
-    window.location.href = "/pedido-recibido.html";
-
-  }catch(error){
-
-    alert("No se pudo enviar el pedido. Intenta nuevamente.");
-
-  }
-}
-
-document
-.getElementById("tipoEntrega")
-.addEventListener("change", cargar);
-
-cargar();
-
+renderCarrito();
 </script>
 
 </body>
