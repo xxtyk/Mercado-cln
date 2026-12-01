@@ -20,6 +20,43 @@ button{width:100%;padding:14px;background:#18c10f;color:#fff;border:none;border-
 button:disabled{background:#999}
 .aviso{background:#e8f5e9;color:#1b5e20;padding:14px;margin-top:12px;border-radius:12px;text-align:center;font-size:17px;font-weight:bold}
 
+.carrito-vacio{
+  background:#fff;
+  padding:30px 20px;
+  border-radius:18px;
+  text-align:center;
+  margin-top:15px;
+}
+
+.icono-vacio{
+  width:75px;
+  height:75px;
+  color:#16852e;
+  margin-bottom:10px;
+}
+
+.carrito-vacio h2{
+  font-size:25px;
+  margin:12px 0;
+}
+
+.carrito-vacio p{
+  font-size:18px;
+  line-height:1.5;
+  margin:15px 0 24px;
+}
+
+.btn-comprar{
+  display:block;
+  background:#10a609;
+  color:#fff;
+  text-decoration:none;
+  font-size:19px;
+  font-weight:bold;
+  padding:16px;
+  border-radius:12px;
+}
+
 .aviso-pago{
   background:#fff;
   border:2px solid #16852e;
@@ -63,10 +100,39 @@ button:disabled{background:#999}
 </div>
 
 <div class="contenedor">
+
+<div id="carritoVacio" class="carrito-vacio" hidden>
+
+<svg class="icono-vacio"
+viewBox="0 0 24 24"
+fill="none"
+stroke="currentColor"
+stroke-width="2"
+stroke-linecap="round"
+stroke-linejoin="round"
+aria-hidden="true">
+<path d="M2 3h3l3.5 12h11l2.5-9H6"/>
+<circle cx="9" cy="20" r="1.5"/>
+<circle cx="19" cy="20" r="1.5"/>
+</svg>
+
+<h2>Tu carrito está vacío</h2>
+
+<p>Primero selecciona un producto para realizar tu pedido.</p>
+
+<a href="/" class="btn-comprar">
+IR A COMPRAR →
+</a>
+
+</div>
+
+<div id="contenidoPedido" hidden>
+
 <div id="lista"></div>
 <div class="total" id="total"></div>
 
 <div class="bloque">
+
 <input id="nombre" placeholder="Nombre">
 <input id="telefono" placeholder="Teléfono">
 <input id="direccion" placeholder="Dirección">
@@ -80,14 +146,14 @@ button:disabled{background:#999}
 </select>
 
 <textarea id="nota" placeholder="Nota"></textarea>
+
 </div>
 
 <button id="btnFinalizar" onclick="finalizar()">
 FINALIZAR PEDIDO
 </button>
 
-<div class="aviso" id="avisoEntrega">
-</div>
+<div class="aviso" id="avisoEntrega"></div>
 
 <div class="aviso-pago">
 
@@ -112,10 +178,14 @@ Pagas hasta que tengas el producto en tus manos.
 No necesitas ingresar los datos de tu tarjeta ni realizar ningún depósito anticipado.
 
 </div>
+
+</div>
+
 </div>
 
 <div id="confirmacion" role="dialog" aria-modal="true">
 <div class="cuadro">
+
 <div class="palomita">✅</div>
 
 <h2>¡PEDIDO ENVIADO CORRECTAMENTE!</h2>
@@ -131,7 +201,9 @@ No necesitas ingresar los datos de tu tarjeta ni realizar ningún depósito anti
 <p>Gracias por comprar en Mercado en Línea Culiacán.</p>
 
 <small>Regresando al catálogo...</small>
+
 <div id="progreso"></div>
+
 </div>
 </div>
 
@@ -211,13 +283,28 @@ function actualizarAvisoEntrega(){
 }
 
 function cargar(){
+
   const carrito = obtener();
   const cont = document.getElementById("lista");
+
   let total = 0;
 
   cont.innerHTML = "";
 
+  const estaVacio = carrito.length === 0;
+
+  document.getElementById("carritoVacio").hidden =
+    !estaVacio;
+
+  document.getElementById("contenidoPedido").hidden =
+    estaVacio;
+
+  if(estaVacio){
+    return;
+  }
+
   carrito.forEach((p,i)=>{
+
     total += p.precio * p.cantidad;
 
     const item = document.createElement("div");
@@ -235,19 +322,26 @@ function cargar(){
 
     item.append(titulo, precio, boton);
     cont.appendChild(item);
+
   });
 
   document.getElementById("total").textContent =
     "Total: $" + (total + calcularEnvio());
+
 }
 
 function eliminar(i){
+
   if(enviando) return;
 
   const carrito = obtener();
+
   carrito.splice(i,1);
+
   guardar(carrito);
+
   cargar();
+
 }
 
 async function finalizar(){
@@ -307,23 +401,31 @@ async function finalizar(){
   const boton = document.getElementById("btnFinalizar");
 
   enviando = true;
+
   boton.disabled = true;
+
   boton.textContent = "ENVIANDO PEDIDO...";
 
   try{
 
     const respuesta = await fetch("/api/pedidos",{
+
       method:"POST",
+
       headers:{
         "Content-Type":"application/json"
       },
+
       body:JSON.stringify(pedido)
+
     });
 
     const resultado = await respuesta.json();
 
     if(!respuesta.ok || resultado.ok !== true){
+
       throw new Error("Pedido no confirmado");
+
     }
 
   }catch(error){
@@ -331,10 +433,13 @@ async function finalizar(){
     alert("No se pudo confirmar el pedido. Consulta si fue recibido antes de enviarlo nuevamente.");
 
     enviando = false;
+
     boton.disabled = false;
+
     boton.textContent = "FINALIZAR PEDIDO";
 
     return;
+
   }
 
   localStorage.removeItem("carrito");
@@ -355,6 +460,7 @@ async function finalizar(){
     window.location.replace("/");
 
   },8000);
+
 }
 
 document.getElementById("tipoEntrega")
