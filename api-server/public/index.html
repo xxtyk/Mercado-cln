@@ -5,10 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mercado en Línea Culiacán</title>
-
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#000000">
-
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mercado en Línea Culiacán">
 <meta property="og:description" content="Entregas hoy en Culiacán. Pagas al recibir.">
@@ -19,124 +17,109 @@
 *{box-sizing:border-box}
 
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f2f2f2;
-  color:#111;
-  padding-bottom:90px;
+margin:0;
+font-family:Arial,sans-serif;
+background:#f2f2f2;
+color:#111;
+padding-bottom:90px;
 }
 
-.contenedor{
-  padding:18px;
-}
+.contenedor{padding:18px}
 
 .grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:18px;
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:18px;
 }
 
 .card{
-  background:#fff;
-  border-radius:24px;
-  overflow:hidden;
-  text-decoration:none;
-  color:#111;
-  display:block;
-  box-shadow:0 4px 16px rgba(0,0,0,.14);
-  padding:8px;
+background:#fff;
+border-radius:24px;
+overflow:hidden;
+text-decoration:none;
+color:#111;
+display:block;
+box-shadow:0 4px 16px rgba(0,0,0,.14);
+padding:8px;
 }
 
 .card img{
-  width:100%;
-  height:230px;
-  object-fit:cover;
-  border-radius:18px;
-  display:block;
-  background:#eee;
+width:100%;
+height:230px;
+object-fit:cover;
+border-radius:18px;
+display:block;
+background:#eee;
 }
 
 .nombre{
-  text-align:center;
-  font-size:22px;
-  font-weight:bold;
-  padding:14px 6px 6px;
-  line-height:1.15;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+padding:14px 6px 6px;
+line-height:1.15;
 }
 
-/* BOTON HACER PEDIDO */
-
 .btn-carrito{
-  position:fixed;
-  right:16px;
-  bottom:20px;
-  min-height:46px;
-  padding:10px 13px;
-  background:#10a609;
-  color:#fff;
-  text-decoration:none;
-  border-radius:13px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  font-size:14px;
-  font-weight:bold;
-  white-space:nowrap;
-  z-index:999;
-  box-shadow:0 6px 18px rgba(0,0,0,.30);
+position:fixed;
+right:16px;
+bottom:20px;
+min-height:46px;
+padding:10px 13px;
+background:#10a609;
+color:#fff;
+text-decoration:none;
+border-radius:13px;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:7px;
+font-size:14px;
+font-weight:bold;
+white-space:nowrap;
+z-index:999;
+box-shadow:0 6px 18px rgba(0,0,0,.30);
 }
 
 .icono-carrito{
-  width:26px;
-  height:26px;
-  flex-shrink:0;
+width:26px;
+height:26px;
+flex-shrink:0;
 }
 
 .contador-carrito{
-  min-width:24px;
-  height:24px;
-  padding:0 5px;
-  border-radius:50px;
-  background:#fff;
-  color:#10a609;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:15px;
-  font-weight:bold;
+min-width:24px;
+height:24px;
+padding:0 5px;
+border-radius:50px;
+background:#fff;
+color:#10a609;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:15px;
+font-weight:bold;
 }
 
 .flecha-carrito{
-  font-size:22px;
-  line-height:1;
-  color:#fff;
+font-size:22px;
+line-height:1;
+color:#fff;
 }
 
 .vacio{
-  background:#fff;
-  padding:20px;
-  border-radius:18px;
-  text-align:center;
-  grid-column:1/-1;
+background:#fff;
+padding:20px;
+border-radius:18px;
+text-align:center;
+grid-column:1/-1;
 }
 
 @media(max-width:430px){
-  .contenedor{
-    padding:14px;
-  }
-
-  .grid{
-    gap:14px;
-  }
-
-  .card img{
-    height:185px;
-  }
-
-  .nombre{
-    font-size:18px;
-  }
+.contenedor{padding:14px}
+.grid{gap:14px}
+.card img{height:185px}
+.nombre{font-size:18px}
 }
 </style>
 </head>
@@ -144,156 +127,155 @@ body{
 <body>
 
 <div class="contenedor">
-  <div id="categorias" class="grid"></div>
+<div id="categorias" class="grid"></div>
 </div>
 
 <a class="btn-carrito" href="/carrito.html">
-
-  <svg
-    class="icono-carrito"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#ffffff"
-    stroke-width="2.7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M2 3h3l3.5 12h11l2.5-9H6"/>
-    <circle cx="9" cy="20" r="1.5" fill="#ffffff"/>
-    <circle cx="19" cy="20" r="1.5" fill="#ffffff"/>
-  </svg>
-
-  <span id="contadorCarrito" class="contador-carrito">0</span>
-
-  <span>HACER PEDIDO</span>
-
-  <span class="flecha-carrito">›</span>
-
+<svg class="icono-carrito"
+viewBox="0 0 24 24"
+fill="none"
+stroke="#ffffff"
+stroke-width="2.7"
+stroke-linecap="round"
+stroke-linejoin="round"
+aria-hidden="true">
+<path d="M2 3h3l3.5 12h11l2.5-9H6"/>
+<circle cx="9" cy="20" r="1.5" fill="#ffffff"/>
+<circle cx="19" cy="20" r="1.5" fill="#ffffff"/>
+</svg>
+<span id="contadorCarrito" class="contador-carrito">0</span>
+<span>HACER PEDIDO</span>
+<span class="flecha-carrito">›</span>
 </a>
 
 <script>
 
 function actualizarContadorCarrito(){
+let carrito=[];
 
-  let carrito = [];
+try{
+carrito=JSON.parse(localStorage.getItem("carrito")||"[]");
+}catch(e){
+carrito=[];
+}
 
-  try{
-    carrito = JSON.parse(
-      localStorage.getItem("carrito") || "[]"
-    );
-  }catch(e){
-    carrito = [];
-  }
+if(!Array.isArray(carrito)){
+carrito=[];
+}
 
-  if(!Array.isArray(carrito)){
-    carrito = [];
-  }
+const cantidad=carrito.reduce(
+(total,p)=>total+(Number(p.cantidad)||0),0
+);
 
-  const cantidad = carrito.reduce(
-    (total,p) => total + (Number(p.cantidad) || 0),
-    0
-  );
-
-  document.getElementById("contadorCarrito").textContent =
-    cantidad;
+document.getElementById("contadorCarrito").textContent=cantidad;
 }
 
 actualizarContadorCarrito();
 
-window.addEventListener(
-  "pageshow",
-  actualizarContadorCarrito
-);
-
-window.addEventListener(
-  "storage",
-  actualizarContadorCarrito
-);
+window.addEventListener("pageshow",actualizarContadorCarrito);
+window.addEventListener("storage",actualizarContadorCarrito);
 
 async function cargarCategorias(){
 
-  const cont = document.getElementById("categorias");
+const cont=document.getElementById("categorias");
 
-  try{
+try{
 
-    const res = await fetch("/api/categorias?nocache=" + Date.now());
-    const categorias = await res.json();
+const res=await fetch("/api/categorias?nocache="+Date.now());
+const categorias=await res.json();
 
-    if(!Array.isArray(categorias) || categorias.length === 0){
+if(!Array.isArray(categorias)||categorias.length===0){
+cont.innerHTML='<div class="vacio">No hay categorías disponibles.</div>';
+return;
+}
 
-      cont.innerHTML = `
-        <div class="vacio">
-          No hay categorías disponibles.
-        </div>
-      `;
+cont.innerHTML=categorias.map(c=>{
 
-      return;
-    }
+const nombre=c.nombre||"Categoría";
+const imagen=c.imagen||c.foto||c.image||"/img/no-image.png";
 
-    cont.innerHTML = categorias.map(c => {
+return `
+<a class="card" href="categoria.html?id=${encodeURIComponent(c.id)}&v=${Date.now()}">
+<img src="${imagen}" alt="${nombre}" onerror="this.src='/img/no-image.png'">
+<div class="nombre">${nombre}</div>
+</a>
+`;
 
-      const nombre = c.nombre || "Categoría";
+}).join("");
 
-      const imagen =
-        c.imagen ||
-        c.foto ||
-        c.image ||
-        "/img/no-image.png";
+}catch(e){
+cont.innerHTML='<div class="vacio">No se pudieron cargar las categorías.</div>';
+}
 
-      return `
-        <a
-          class="card"
-          href="categoria.html?id=${encodeURIComponent(c.id)}&v=${Date.now()}"
-        >
-
-          <img
-            src="${imagen}"
-            alt="${nombre}"
-            onerror="this.src='/img/no-image.png'"
-          >
-
-          <div class="nombre">
-            ${nombre}
-          </div>
-
-        </a>
-      `;
-
-    }).join("");
-
-  }catch(e){
-
-    cont.innerHTML = `
-      <div class="vacio">
-        No se pudieron cargar las categorías.
-      </div>
-    `;
-  }
 }
 
 cargarCategorias();
 
-// 👥 CONTADOR DE VISITAS
-// Si este celular ya abrió el panel admin, NO se cuenta.
-if(!localStorage.getItem("adminActivo")){
-  fetch("/api/visita", {
-    method:"POST"
-  });
+// CONTADOR DE VISITAS
+// Una visita diaria por navegador.
+// El administrador no se cuenta.
+
+async function registrarVisita(){
+
+try{
+
+if(localStorage.getItem("adminActivo")){
+return;
 }
+
+const hoy=new Intl.DateTimeFormat("es-MX",{
+timeZone:"America/Mazatlan",
+year:"numeric",
+month:"2-digit",
+day:"2-digit"
+}).format(new Date());
+
+if(localStorage.getItem("ultimaVisitaMLC")===hoy){
+return;
+}
+
+localStorage.setItem("ultimaVisitaMLC",hoy);
+
+try{
+
+const res=await fetch("/api/visita",{
+method:"POST"
+});
+
+const datos=await res.json();
+
+if(!res.ok||!datos.ok){
+throw new Error("No se registro la visita");
+}
+
+}catch(e){
+
+if(localStorage.getItem("ultimaVisitaMLC")===hoy){
+localStorage.removeItem("ultimaVisitaMLC");
+}
+
+}
+
+}catch(e){
+console.log("Error registrando visita",e);
+}
+
+}
+
+registrarVisita();
 
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.getRegistrations().then(regs=>{
-    regs.forEach(reg=>reg.unregister());
-  });
+navigator.serviceWorker.getRegistrations().then(regs=>{
+regs.forEach(reg=>reg.unregister());
+});
 
-  if(window.caches){
-    caches.keys().then(keys=>{
-      keys.forEach(key=>caches.delete(key));
-    });
-  }
+if(window.caches){
+caches.keys().then(keys=>{
+keys.forEach(key=>caches.delete(key));
+});
 }
-</script>
+}
 
+</script>
 </body>
 </html>
