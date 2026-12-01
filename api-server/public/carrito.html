@@ -19,6 +19,33 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px soli
 button{width:100%;padding:14px;background:#18c10f;color:#fff;border:none;border-radius:12px;font-size:18px;font-weight:bold}
 button:disabled{background:#999}
 .aviso{background:#e8f5e9;color:#1b5e20;padding:14px;margin-top:12px;border-radius:12px;text-align:center;font-size:17px;font-weight:bold}
+
+.aviso-pago{
+  background:#fff;
+  border:2px solid #16852e;
+  color:#1b5e20;
+  padding:16px;
+  margin-top:12px;
+  border-radius:12px;
+  text-align:center;
+  font-size:17px;
+  line-height:1.5;
+}
+
+.titulo-pago{
+  font-size:21px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.metodos-pago{
+  background:#e8f5e9;
+  padding:12px;
+  border-radius:10px;
+  margin-top:12px;
+  font-weight:bold;
+}
+
 #confirmacion{display:none;position:fixed;inset:0;background:#000c;z-index:99999;align-items:center;justify-content:center;padding:16px}
 .cuadro{background:white;padding:22px;border-radius:20px;text-align:center;width:100%;max-width:420px;max-height:95vh;overflow:auto;font-size:18px}
 .cuadro h2{color:#16852e;font-size:24px}
@@ -48,7 +75,7 @@ button:disabled{background:#999}
 
 <select id="tipoEntrega">
 <option value="">Selecciona una opción</option>
-<option value="bodega">Recoger en bodega - $0</option>
+<option value="bodega">Recoger en bodega Villa Bonita - $0</option>
 <option value="domicilio">Servicio a domicilio - $50</option>
 </select>
 
@@ -59,10 +86,31 @@ button:disabled{background:#999}
 FINALIZAR PEDIDO
 </button>
 
-<div class="aviso">
-📲 El repartidor te mandará WhatsApp para ponerse de acuerdo con la entrega.
+<div class="aviso" id="avisoEntrega">
+</div>
+
+<div class="aviso-pago">
+
+<div class="titulo-pago">
+🔒 COMPRA CON CONFIANZA
+</div>
+
+<b>¡NO PAGAS NADA POR ADELANTADO!</b>
+
 <br><br>
-💵 Pagas al recibir tu producto.
+
+Pagas hasta que tengas el producto en tus manos.
+
+<div class="metodos-pago">
+💵 Pago en efectivo
+<br><br>
+📲 Pago por transferencia bancaria
+</div>
+
+<br>
+
+No necesitas ingresar los datos de tu tarjeta ni realizar ningún depósito anticipado.
+
 </div>
 </div>
 
@@ -72,11 +120,13 @@ FINALIZAR PEDIDO
 
 <h2>¡PEDIDO ENVIADO CORRECTAMENTE!</h2>
 
-<p>📲 Espera el WhatsApp del repartidor para ponerse de acuerdo sobre la entrega.</p>
-
-<p><b>🚚 Entregamos el mismo día.</b></p>
+<div id="avisoConfirmacion"></div>
 
 <p><b>💵 Pagas hasta que tengas el producto en tus manos.</b></p>
+
+<p>Puedes pagar en efectivo o por transferencia bancaria al recibir tu producto.</p>
+
+<p><b>NO PAGAS NADA POR ADELANTADO.</b></p>
 
 <p>Gracias por comprar en Mercado en Línea Culiacán.</p>
 
@@ -117,6 +167,47 @@ function textoEntrega(){
   }
 
   return "";
+}
+
+function mensajeEntrega(tipo){
+
+  if(tipo === "domicilio"){
+
+    return `
+      🛵 Entregamos hoy mismo, en el transcurso del día.
+      <br><br>
+      📲 Espera el mensaje de WhatsApp del repartidor para acordar la entrega de tu producto.
+    `;
+
+  }
+
+  if(tipo === "bodega"){
+
+    return `
+      📍 Nuestra bodega está ubicada en la colonia Villa Bonita, Culiacán.
+      <br><br>
+      📲 Espera nuestro mensaje de WhatsApp para acordar la entrega de tu producto antes de acudir a la bodega.
+    `;
+
+  }
+
+  return `
+    🛵 Entregamos hoy mismo, en el transcurso del día.
+    <br><br>
+    📍 También puedes recoger tu producto en nuestra bodega de la colonia Villa Bonita.
+    <br><br>
+    📲 Espera nuestro mensaje de WhatsApp para acordar la entrega.
+  `;
+
+}
+
+function actualizarAvisoEntrega(){
+
+  const tipo = valor("tipoEntrega");
+
+  document.getElementById("avisoEntrega").innerHTML =
+    mensajeEntrega(tipo);
+
 }
 
 function cargar(){
@@ -250,6 +341,9 @@ async function finalizar(){
 
   boton.textContent = "PEDIDO ENVIADO";
 
+  document.getElementById("avisoConfirmacion").innerHTML =
+    mensajeEntrega(tipo);
+
   document.getElementById("confirmacion").style.display = "flex";
 
   document.getElementById("progreso").className = "progreso";
@@ -266,7 +360,12 @@ async function finalizar(){
 document.getElementById("tipoEntrega")
 .addEventListener("change",cargar);
 
+document.getElementById("tipoEntrega")
+.addEventListener("change",actualizarAvisoEntrega);
+
 cargar();
+
+actualizarAvisoEntrega();
 
 </script>
 
