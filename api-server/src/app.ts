@@ -102,7 +102,7 @@ app.get("/sitemap.xml", async (_req, res) => {
       ORDER BY id
     `);
 
-    const BASE = "https://mercado-cln-1.onrender.com";
+    const BASE = "https://mercadoenlineaculiacan.com.mx";
 
     const urls = [
       `${BASE}/`,
