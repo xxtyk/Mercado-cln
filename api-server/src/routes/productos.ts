@@ -31,13 +31,11 @@ function normalizarProducto(body: any, id: number | string, actual?: any) {
     codigo: String(body.codigo ?? actual?.codigo ?? "").trim(),
     nombre: String(body.nombre ?? actual?.nombre ?? "").trim(),
     descripcion: String(body.descripcion ?? actual?.descripcion ?? "").trim(),
-    imagen: String(
-      body.imagen ??
-      body.foto ??
-      body.image ??
-      actual?.imagen ??
-      ""
-    ).trim(),
+    imagen:
+      String(body.imagen ?? "").trim() ||
+      String(body.foto ?? "").trim() ||
+      String(body.image ?? "").trim() ||
+      String(actual?.imagen ?? "").trim(),
     etiqueta: String(body.etiqueta ?? actual?.etiqueta ?? "Nuevo").trim(),
     precio: body.precio !== undefined ? Number(body.precio) : Number(actual?.precio ?? 0),
     categoria,
@@ -299,3 +297,4 @@ router.delete("/admin/producto/:id", async (req: any, res) => {
 });
 
 export default router;
+                                 
