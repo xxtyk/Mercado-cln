@@ -18,15 +18,25 @@ body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#111;padding
 input,select,textarea,button{width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;margin-bottom:10px;font-size:17px}
 textarea{min-height:100px;resize:vertical}
 button{border:none;background:#000;color:#fff;font-weight:bold;cursor:pointer}
-button.sec{background:#1976d2}button.danger{background:#c62828}button.gray{background:#666}
+button.sec{background:#1976d2}
+button.danger{background:#c62828}
+button.gray{background:#666}
+button.pausar{background:#ef6c00}
+button.activar{background:#218838}
+button:disabled{opacity:.6;cursor:not-allowed}
+.estado-disponible{color:#218838;font-weight:bold;margin-top:6px}
+.estado-agotado{color:#c62828;font-weight:bold;margin-top:6px}
 .grid{display:grid;gap:12px}
 .item{background:#fafafa;border:1px solid #eee;border-radius:16px;padding:12px}
+.item.agotado{border:2px solid #c62828}
 .item-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .preview{width:90px;height:90px;border-radius:14px;object-fit:cover;background:#eee;display:flex;align-items:center;justify-content:center;font-size:32px}
-.item-title{font-size:18px;font-weight:bold}.item-sub{color:#666;margin-top:4px}
+.item-title{font-size:18px;font-weight:bold}
+.item-sub{color:#666;margin-top:4px}
 .acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .msg{padding:12px;border-radius:12px;margin-bottom:10px;font-weight:bold}
-.ok{background:#e8f5e9;color:#1b5e20}.err{background:#ffebee;color:#b71c1c}
+.ok{background:#e8f5e9;color:#1b5e20}
+.err{background:#ffebee;color:#b71c1c}
 </style>
 </head>
 <body>
@@ -60,8 +70,14 @@ button.sec{background:#1976d2}button.danger{background:#c62828}button.gray{backg
 <input id="nuevaCatEmoji" type="text" placeholder="Emoji">
 <input id="nuevaCatFile" type="file" accept="image/*">
 <button onclick="crearCategoria()">Guardar categoría</button>
-</div><div class="bloque"><h2>Categorías guardadas</h2><div id="listaCategorias" class="grid"></div></div></div>
-<div id="tabVendedores" class="seccion"><div class="bloque"><h2>Vendedores</h2><div id="listaVendedores" class="grid"></div></div></div>
+</div><div class="bloque">
+<h2>Categorías guardadas</h2>
+<div id="listaCategorias" class="grid"></div>
+</div></div>
+<div id="tabVendedores" class="seccion"><div class="bloque">
+<h2>Vendedores</h2>
+<div id="listaVendedores" class="grid"></div>
+</div></div>
 </div>
 <script>
 const ADMIN_PASSWORD = "mercado2024";
@@ -69,12 +85,22 @@ let categorias = [];
 let productos = [];
 let vendedores = [];
 let productoEditando = null;
-function authHeaders(){return {"Content-Type":"application/json","Authorization":`Bearer ${ADMIN_PASSWORD}`};}
+const cambiandoEstado = new Set();
+
+function authHeaders(){
+ return {"Content-Type":"application/json","Authorization":`Bearer ${ADMIN_PASSWORD}`};
+}
+
 function mostrarMensaje(texto, ok=true){
  const box = document.getElementById("mensaje");
- box.innerHTML = `<div class="msg ${ok ? "ok":"err"}">${texto}</div>`;
- setTimeout(()=>{box.innerHTML = "";},3000);
+ box.innerHTML = "";
+ const aviso = document.createElement("div");
+ aviso.className = `msg ${ok ? "ok":"err"}`;
+ aviso.textContent = texto;
+ box.appendChild(aviso);
+ setTimeout(()=>{aviso.remove();},3000);
 }
+
 function mostrarTab(tab){
  const tabs = ["productos","nuevo","categorias","vendedores"];
  tabs.forEach(t=>{
@@ -84,116 +110,271 @@ function mostrarTab(tab){
  document.getElementById("tab"+capitalizar(tab)).classList.add("activa");
  document.getElementById("tab"+capitalizar(tab)+"Btn").classList.add("activa");
 }
-function capitalizar(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+
+function capitalizar(t){
+ return t.charAt(0).toUpperCase()+t.slice(1);
+}
+
 async function subirArchivo(file){
  if(!file) return "";
- const formData = new FormData();formData.append("file", file);
- const res = await fetch("/api/upload",{method:"POST",headers:{"Authorization":`Bearer ${ADMIN_PASSWORD}`},body:formData});
- const data = await res.json();if(!data.ok){throw new Error("No se pudo subir imagen");}return data.url || "";
+ const formData = new FormData();
+ formData.append("file",file);
+ const res = await fetch("/api/upload",{
+ method:"POST",
+ headers:{"Authorization":`Bearer ${ADMIN_PASSWORD}`},
+ body:formData
+ });
+ const data = await res.json();
+ if(!data.ok){throw new Error("No se pudo subir imagen");}
+ return data.url || "";
 }
+
 async function cargarCategorias(){
- const res = await fetch("/api/categorias?nocache="+Date.now());categorias = await res.json();
+ const res = await fetch("/api/categorias?nocache="+Date.now());
+ categorias = await res.json();
  if(!Array.isArray(categorias)){categorias = [];}
- renderCategorias();const select = document.getElementById("nuevoCategoria");select.innerHTML = "";
- categorias.forEach(cat=>{const op = document.createElement("option");op.value = cat.slug;op.textContent = cat.nombre;select.appendChild(op);});
+ renderCategorias();
+ const select = document.getElementById("nuevoCategoria");
+ select.innerHTML = "";
+ categorias.forEach(cat=>{
+ const op = document.createElement("option");
+ op.value = cat.slug;
+ op.textContent = cat.nombre;
+ select.appendChild(op);
+ });
 }
+
 function renderCategorias(){
  const cont = document.getElementById("listaCategorias");
- if(!categorias.length){cont.innerHTML = `<div class="item">No hay categorías</div>`;return;}
+ if(!categorias.length){
+ cont.innerHTML = `<div class="item">No hay categorías</div>`;
+ return;
+ }
  cont.innerHTML = "";
  categorias.forEach(cat=>{
- const div = document.createElement("div");div.className = "item";
- div.innerHTML = `<div class="item-top">${cat.imagen ? `<img src="${cat.imagen}" class="preview">` : `<div class="preview">${cat.emoji || "🛍️"}</div>`}<div><div class="item-title">${cat.nombre || ""}</div><div class="item-sub">${cat.slug || ""}</div></div></div>
+ const div = document.createElement("div");
+ div.className = "item";
+ div.innerHTML = `<div class="item-top">
+ ${cat.imagen ? `<img src="${cat.imagen}" class="preview">` : `<div class="preview">${cat.emoji || "🛍️"}</div>`}
+ <div><div class="item-title">${cat.nombre || ""}</div>
+ <div class="item-sub">${cat.slug || ""}</div></div></div>
  <input id="cat_nombre_${cat.id}" type="text" value="${cat.nombre || ""}">
  <input id="cat_emoji_${cat.id}" type="text" value="${cat.emoji || ""}">
  <input id="cat_file_${cat.id}" type="file" accept="image/*">
- <div class="acciones"><button class="sec" onclick="guardarCategoria('${cat.id}')">Guardar</button><button class="danger" onclick="eliminarCategoria('${cat.id}')">Eliminar</button></div>`;
+ <div class="acciones">
+ <button class="sec" onclick="guardarCategoria('${cat.id}')">Guardar</button>
+ <button class="danger" onclick="eliminarCategoria('${cat.id}')">Eliminar</button>
+ </div>`;
  cont.appendChild(div);
  });
 }
+
 async function crearCategoria(){
  const nombre = document.getElementById("nuevaCatNombre").value.trim();
  const emoji = document.getElementById("nuevaCatEmoji").value.trim() || "🛍️";
  const file = document.getElementById("nuevaCatFile").files[0];
- if(!nombre){mostrarMensaje("Ponle nombre a la categoría", false);return;}
- try{let imagen = "";if(file){imagen = await subirArchivo(file);}
- const res = await fetch("/api/categorias",{method:"POST",headers:authHeaders(),body:JSON.stringify({nombre,emoji,imagen})});
- const data = await res.json();if(!data.ok){mostrarMensaje(data.error || "Error", false);return;}
- document.getElementById("nuevaCatNombre").value = "";document.getElementById("nuevaCatEmoji").value = "";document.getElementById("nuevaCatFile").value = "";
- mostrarMensaje("Categoría guardada");await cargarCategorias();}catch(e){mostrarMensaje(e.message,false);}
+ if(!nombre){mostrarMensaje("Ponle nombre a la categoría",false);return;}
+ try{
+ let imagen = "";
+ if(file){imagen = await subirArchivo(file);}
+ const res = await fetch("/api/categorias",{
+ method:"POST",
+ headers:authHeaders(),
+ body:JSON.stringify({nombre,emoji,imagen})
+ });
+ const data = await res.json();
+ if(!data.ok){mostrarMensaje(data.error || "Error",false);return;}
+ document.getElementById("nuevaCatNombre").value = "";
+ document.getElementById("nuevaCatEmoji").value = "";
+ document.getElementById("nuevaCatFile").value = "";
+ mostrarMensaje("Categoría guardada");
+ await cargarCategorias();
+ }catch(e){mostrarMensaje(e.message,false);}
 }
+
 async function guardarCategoria(id){
  const nombre = document.getElementById(`cat_nombre_${id}`).value.trim();
  const emoji = document.getElementById(`cat_emoji_${id}`).value.trim();
  const file = document.getElementById(`cat_file_${id}`).files[0];
- try{let payload = {nombre,emoji};if(file){payload.imagen = await subirArchivo(file);}
- const res = await fetch(`/api/categorias/${id}`,{method:"PUT",headers:authHeaders(),body:JSON.stringify(payload)});
- const data = await res.json();if(!data.ok){mostrarMensaje(data.error || "Error", false);return;}
- mostrarMensaje("Categoría actualizada");await cargarCategorias();}catch(e){mostrarMensaje(e.message,false);}
+ try{
+ let payload = {nombre,emoji};
+ if(file){payload.imagen = await subirArchivo(file);}
+ const res = await fetch(`/api/categorias/${id}`,{
+ method:"PUT",headers:authHeaders(),
+ body:JSON.stringify(payload)
+ });
+ const data = await res.json();
+ if(!data.ok){mostrarMensaje(data.error || "Error",false);return;}
+ mostrarMensaje("Categoría actualizada");
+ await cargarCategorias();
+ }catch(e){mostrarMensaje(e.message,false);}
 }
+
 async function eliminarCategoria(id){
  if(!confirm("¿Eliminar categoría?")) return;
- try{const res = await fetch(`/api/categorias/${id}`,{method:"DELETE",headers:authHeaders()});
- const data = await res.json();if(!data.ok){mostrarMensaje(data.error || "Error", false);return;}
- mostrarMensaje("Categoría eliminada");await cargarCategorias();}catch(e){mostrarMensaje(e.message,false);}
+ try{
+ const res = await fetch(`/api/categorias/${id}`,{
+ method:"DELETE",headers:authHeaders()
+ });
+ const data = await res.json();
+ if(!data.ok){mostrarMensaje(data.error || "Error",false);return;}
+ mostrarMensaje("Categoría eliminada");
+ await cargarCategorias();
+ }catch(e){mostrarMensaje(e.message,false);}
 }
+
 async function cargarProductos(){
- const res = await fetch("/api/productos?nocache="+Date.now());productos = await res.json();if(!Array.isArray(productos)){productos = [];}renderProductos();
+ const res = await fetch("/api/productos?nocache="+Date.now());
+ productos = await res.json();
+ if(!Array.isArray(productos)){productos = [];}
+ renderProductos();
 }
+
 function renderProductos(){
- const cont = document.getElementById("listaProductos");cont.innerHTML = "";
- const normalizar = texto => String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+ const cont = document.getElementById("listaProductos");
+ cont.innerHTML = "";
+ const normalizar = texto => String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const busqueda = normalizar(document.getElementById("buscarProducto").value.trim());
  const filtrados = productos.filter(p=>normalizar(p.nombre).includes(busqueda));
- if(busqueda && !filtrados.length){cont.innerHTML = '<div class="item">No se encontraron productos</div>';return;}
+ if(busqueda && !filtrados.length){
+ cont.innerHTML = '<div class="item">No se encontraron productos</div>';
+ return;
+ }
  filtrados.forEach(p=>{
- const div = document.createElement("div");div.className = "item";
- div.innerHTML = `<div class="item-top">${p.imagen ? `<img src="${p.imagen}" class="preview">` : `<div class="preview">📦</div>`}<div><div class="item-title">${p.nombre}</div><div class="item-sub">$${Number(p.precio || 0).toFixed(2)}</div><div class="item-sub">${p.categoria || ""}</div></div></div>
- <div class="acciones"><button class="danger" onclick="eliminarProducto(${p.id})">Eliminar</button><button class="gray" onclick="editarProducto(${p.id})">Editar</button></div>`;
+ const disponible = p.activo !== false;
+ const ocupado = cambiandoEstado.has(Number(p.id));
+ const div = document.createElement("div");
+ div.className = disponible ? "item" : "item agotado";
+ div.innerHTML = `<div class="item-top">
+ ${p.imagen ? `<img src="${p.imagen}" class="preview">` : `<div class="preview">📦</div>`}
+ <div>
+ <div class="item-title">${p.nombre}</div>
+ <div class="item-sub">$${Number(p.precio || 0).toFixed(2)}</div>
+ <div class="item-sub">${p.categoria || ""}</div>
+ <div class="${disponible ? "estado-disponible":"estado-agotado"}">
+ ${disponible ? "🟢 DISPONIBLE":"🔴 AGOTADO"}
+ </div></div></div>
+ <div class="acciones">
+ <button class="danger" onclick="eliminarProducto(${p.id})">Eliminar</button>
+ <button class="gray" onclick="editarProducto(${p.id})">Editar</button>
+ </div>
+ <button class="${disponible ? "pausar":"activar"}"
+ onclick="cambiarEstadoProducto(${p.id},${!disponible})"
+ ${ocupado ? "disabled":""}>
+ ${ocupado ? "Guardando..." : disponible ? "⏸️ Pausar producto":"▶️ Activar producto"}
+ </button>`;
  cont.appendChild(div);
  });
 }
+
+async function cambiarEstadoProducto(id,activo){
+ id = Number(id);
+ if(cambiandoEstado.has(id)) return;
+ cambiandoEstado.add(id);
+ renderProductos();
+ try{
+ const res = await fetch(`/api/admin/producto/${id}/estado`,{
+ method:"PATCH",
+ headers:authHeaders(),
+ body:JSON.stringify({activo})
+ });
+ const data = await res.json();
+ if(!res.ok || !data.ok){
+ throw new Error(data.error || "No se pudo cambiar el estado");
+ }
+ const posicion = productos.findIndex(p=>Number(p.id)===id);
+ if(posicion !== -1){
+ productos[posicion] = {...productos[posicion],...data.producto,activo};
+ }
+ mostrarMensaje(activo ? "Producto activado correctamente":"Producto marcado como agotado");
+ }catch(e){
+ mostrarMensaje(e.message,false);
+ }finally{
+ cambiandoEstado.delete(id);
+ renderProductos();
+ }
+}
+
 function editarProducto(id){
- const p = productos.find(x=>Number(x.id)===Number(id));if(!p){mostrarMensaje("Producto no encontrado", false);return;}
+ const p = productos.find(x=>Number(x.id)===Number(id));
+ if(!p){mostrarMensaje("Producto no encontrado",false);return;}
  productoEditando = p.id;
  document.getElementById("nuevoNombre").value = p.nombre || "";
  document.getElementById("nuevoPrecio").value = Number(p.precio || 0);
  document.getElementById("nuevoCategoria").value = p.categoria || "";
  document.getElementById("nuevoDescripcion").value = p.descripcion || "";
- document.getElementById("tituloFormulario").textContent = "Editar producto";mostrarTab("nuevo");
+ document.getElementById("tituloFormulario").textContent = "Editar producto";
+ mostrarTab("nuevo");
 }
+
 async function guardarProducto(){
  const nombre = document.getElementById("nuevoNombre").value.trim();
  const precio = document.getElementById("nuevoPrecio").value.trim();
  const categoria = document.getElementById("nuevoCategoria").value;
  const descripcion = document.getElementById("nuevoDescripcion").value.trim();
  const file = document.getElementById("nuevoImagenFile").files[0];
- if(!nombre){mostrarMensaje("Ponle nombre", false);return;}
- if(precio === ""){mostrarMensaje("Ponle precio", false);return;}
- try{let imagen = "";
- if(productoEditando){const viejo = productos.find(p=>Number(p.id)===Number(productoEditando));imagen = viejo?.imagen || "";}
+ if(!nombre){mostrarMensaje("Ponle nombre",false);return;}
+ if(precio === ""){mostrarMensaje("Ponle precio",false);return;}
+ try{
+ let imagen = "";
+ if(productoEditando){
+ const viejo = productos.find(p=>Number(p.id)===Number(productoEditando));
+ imagen = viejo?.imagen || "";
+ }
  if(file){imagen = await subirArchivo(file);}
  const payload = {nombre,precio:Number(precio),categoria,descripcion,imagen,etiqueta:"Nuevo"};
  let res;
- if(productoEditando){res = await fetch(`/api/admin/producto/${productoEditando}`,{method:"PUT",headers:authHeaders(),body:JSON.stringify(payload)});}
- else{res = await fetch("/api/admin/producto",{method:"POST",headers:authHeaders(),body:JSON.stringify(payload)});}
- const data = await res.json();if(!data.ok){mostrarMensaje(data.error || "Error", false);return;}
- document.getElementById("nuevoNombre").value = "";document.getElementById("nuevoPrecio").value = "";document.getElementById("nuevoDescripcion").value = "";document.getElementById("nuevoImagenFile").value = "";
- productoEditando = null;document.getElementById("tituloFormulario").textContent = "Agregar producto";
- mostrarMensaje("Producto guardado");await cargarProductos();mostrarTab("productos");
+ if(productoEditando){
+ res = await fetch(`/api/admin/producto/${productoEditando}`,{
+ method:"PUT",headers:authHeaders(),body:JSON.stringify(payload)
+ });
+ }else{
+ res = await fetch("/api/admin/producto",{
+ method:"POST",headers:authHeaders(),body:JSON.stringify(payload)
+ });
+ }
+ const data = await res.json();
+ if(!data.ok){mostrarMensaje(data.error || "Error",false);return;}
+ document.getElementById("nuevoNombre").value = "";
+ document.getElementById("nuevoPrecio").value = "";
+ document.getElementById("nuevoDescripcion").value = "";
+ document.getElementById("nuevoImagenFile").value = "";
+ productoEditando = null;
+ document.getElementById("tituloFormulario").textContent = "Agregar producto";
+ mostrarMensaje("Producto guardado");
+ await cargarProductos();
+ mostrarTab("productos");
  }catch(e){mostrarMensaje(e.message,false);}
 }
+
 async function eliminarProducto(id){
  if(!confirm("¿Eliminar producto?")) return;
- const res = await fetch(`/api/admin/producto/${id}`,{method:"DELETE",headers:authHeaders()});
- const data = await res.json();if(!data.ok){mostrarMensaje("No se pudo eliminar", false);return;}
- mostrarMensaje("Producto eliminado");await cargarProductos();
+ const res = await fetch(`/api/admin/producto/${id}`,{
+ method:"DELETE",headers:authHeaders()
+ });
+ const data = await res.json();
+ if(!data.ok){mostrarMensaje("No se pudo eliminar",false);return;}
+ mostrarMensaje("Producto eliminado");
+ await cargarProductos();
 }
+
 async function cargarVisitas(){
- try{const res = await fetch("/api/visitas-hoy");const data = await res.json();document.getElementById("visitasHoy").textContent = data.total || 0;}catch{document.getElementById("visitasHoy").textContent = "0";}
+ try{
+ const res = await fetch("/api/visitas-hoy");
+ const data = await res.json();
+ document.getElementById("visitasHoy").textContent = data.total || 0;
+ }catch{
+ document.getElementById("visitasHoy").textContent = "0";
+ }
 }
-async function iniciar(){await cargarCategorias();await cargarProductos();await cargarVisitas();}
+
+async function iniciar(){
+ await cargarCategorias();
+ await cargarProductos();
+ await cargarVisitas();
+}
+
 iniciar();
 </script>
 </body>
-</html
+</html>
