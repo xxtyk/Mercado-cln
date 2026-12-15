@@ -273,8 +273,8 @@ async function cambiarEstadoProducto(id,activo){
  cambiandoEstado.add(id);
  renderProductos();
  try{
- const res = await fetch(`/api/admin/producto/${id}/estado`,{
- method:"PATCH",
+ const res = await fetch(`/api/admin/producto/${id}`,{
+ method:"PUT",
  headers:authHeaders(),
  body:JSON.stringify({activo})
  });
