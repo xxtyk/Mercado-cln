@@ -4,372 +4,170 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Categoría</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f4f4f4;
-  color:#111;
-  padding-bottom:68px;
-}
-
-.topbar{
-  position:sticky;
-  top:0;
-  z-index:50;
-  background:#000;
-  color:#fff;
-  padding:14px 12px;
-  display:flex;
-  align-items:center;
-}
-
-.volver{
-  color:#fff;
-  text-decoration:none;
-  font-size:24px;
-}
-
-.brand{
-  flex:1;
-  text-align:center;
-  font-weight:bold;
-}
-
-.grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-  padding:12px;
-}
-
-.card{
-  background:#fff;
-  border-radius:16px;
-  padding:12px;
-  box-shadow:0 2px 10px rgba(0,0,0,.08);
-  text-align:center;
-}
-
-.link-producto{
-  text-decoration:none;
-  color:inherit;
-  display:block;
-}
-
-.card-img{
-  width:100%;
-  height:120px;
-  object-fit:cover;
-  border-radius:10px;
-  margin-bottom:8px;
-  background:#eee;
-}
-
-.no-img{
-  width:100%;
-  height:120px;
-  border-radius:10px;
-  margin-bottom:8px;
-  background:#eee;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:34px;
-}
-
-.nombre{
-  font-weight:bold;
-  font-size:15px;
-  margin-bottom:4px;
-  min-height:72px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-}
-
-.precio{
-  font-size:18px;
-  font-weight:bold;
-  min-height:24px;
-}
-
-.ver-btn{
-  width:100%;
-  border:none;
-  border-radius:12px;
-  padding:12px;
-  font-size:15px;
-  font-weight:bold;
-  background:#000;
-  color:#fff;
-  margin-top:8px;
-}
-
-.cantidad-temu{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:1px solid #ddd;
-  border-radius:12px;
-  overflow:hidden;
-  width:100%;
-  max-width:140px;
-  margin:10px auto 0;
-}
-
-.cantidad-temu button{
-  flex:1;
-  height:40px;
-  border:none;
-  background:#f5f5f5;
-  font-size:20px;
-  font-weight:bold;
-  color:#000;
-}
-
-.cantidad-temu span{
-  width:50px;
-  text-align:center;
-  font-size:18px;
-  font-weight:bold;
-}
-
+body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#111;padding-bottom:68px}
+.topbar{position:sticky;top:0;z-index:50;background:#000;color:#fff;padding:14px 12px;display:flex;align-items:center}
+.volver{color:#fff;text-decoration:none;font-size:24px}
+.brand{flex:1;text-align:center;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center}
+.link-producto{text-decoration:none;color:inherit;display:block}
+.card-img{width:100%;height:120px;object-fit:cover;border-radius:10px;margin-bottom:8px;background:#eee}
+.no-img{width:100%;height:120px;border-radius:10px;margin-bottom:8px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:34px}
+.nombre{font-weight:bold;font-size:15px;margin-bottom:4px;min-height:72px;display:flex;align-items:center;justify-content:center;text-align:center}
+.precio{font-size:18px;font-weight:bold;min-height:24px}
+.ver-btn{width:100%;border:none;border-radius:12px;padding:12px;font-size:15px;font-weight:bold;background:#000;color:#fff;margin-top:8px}
+.agotado{width:100%;border-radius:12px;padding:12px;font-size:15px;font-weight:bold;background:#d60000;color:#fff;margin-top:8px}
+.cantidad-temu{display:flex;align-items:center;justify-content:center;border:1px solid #ddd;border-radius:12px;overflow:hidden;width:100%;max-width:140px;margin:10px auto 0}
+.cantidad-temu button{flex:1;height:40px;border:none;background:#f5f5f5;font-size:20px;font-weight:bold;color:#000}
+.cantidad-temu span{width:50px;text-align:center;font-size:18px;font-weight:bold}
 /* BOTON VERDE HACER PEDIDO */
-
-.carrito{
-  position:fixed;
-  bottom:12px;
-  right:15px;
-  width:190px;
-  height:44px;
-  background:#16a817;
-  color:#fff;
-  border-radius:12px;
-  text-decoration:none;
-  z-index:999;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  font-size:13px;
-  font-weight:bold;
-  box-shadow:0 4px 12px rgba(0,0,0,.25);
-}
-
-.icono-carrito{
-  font-size:21px;
-}
-
-.contador-carrito{
-  background:#fff;
-  color:#168b36;
-  min-width:24px;
-  height:24px;
-  padding:0 4px;
-  border-radius:50px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:14px;
-  font-weight:bold;
-}
-
-.texto-carrito{
-  white-space:nowrap;
-}
-
-.flecha-carrito{
-  font-size:22px;
-  line-height:1;
-}
-
-.empty{
-  background:#fff;
-  border-radius:16px;
-  padding:18px;
-  text-align:center;
-  color:#666;
-  margin:12px;
-}
+.carrito{position:fixed;bottom:12px;right:15px;width:190px;height:44px;background:#16a817;color:#fff;border-radius:12px;text-decoration:none;z-index:999;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.icono-carrito{font-size:21px}
+.contador-carrito{background:#fff;color:#168b36;min-width:24px;height:24px;padding:0 4px;border-radius:50px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold}
+.texto-carrito{white-space:nowrap}
+.flecha-carrito{font-size:22px;line-height:1}
+.empty{background:#fff;border-radius:16px;padding:18px;text-align:center;color:#666;margin:12px}
 </style>
 </head>
-
 <body>
-
 <div class="topbar">
   <a class="volver" href="/">←</a>
   <div class="brand" id="tituloCategoria">Categoría</div>
 </div>
-
 <div class="grid" id="productos">
   <div class="empty">Cargando productos...</div>
 </div>
-
 <a href="/carrito.html" class="carrito" id="btnCarrito">
   <span class="icono-carrito">🛒</span>
   <span class="contador-carrito" id="contadorCarrito">0</span>
   <span class="texto-carrito">HACER PEDIDO</span>
   <span class="flecha-carrito">›</span>
 </a>
-
 <script>
 const params = new URLSearchParams(window.location.search);
 const categoriaId = params.get("id") || "";
 let productosData = [];
 let categoriaActual = null;
-
+const verificando = new Set();
+function estaDisponible(p){
+  return !!p && p.id != null && ![false,0,"0","false"].includes(p.activo);
+}
 function getCarrito(){
   return JSON.parse(localStorage.getItem("carrito") || "[]");
 }
-
 function setCarrito(c){
   localStorage.setItem("carrito", JSON.stringify(c));
   actualizarCarrito();
 }
-
 function actualizarCarrito(){
   const c = getCarrito();
   const total = c.reduce((a,b)=>a + Number(b.cantidad || 0), 0);
   const contador = document.getElementById("contadorCarrito");
-
-  if(contador){
-    contador.textContent = total;
-  }
+  if(contador){contador.textContent = total;}
 }
-
 function cantidadActual(id){
   const c = getCarrito();
   const p = c.find(x => String(x.id) === String(id));
   return p ? Number(p.cantidad || 0) : 0;
 }
-
-function cambiar(id, valor){
-  let c = getCarrito();
-  const i = c.findIndex(x => String(x.id) === String(id));
-  const prod = productosData.find(x => String(x.id) === String(id));
-
-  if(!prod) return;
-
-  if(i === -1 && valor > 0){
-    c.push({
-      id: prod.id,
-      nombre: prod.nombre,
-      precio: Number(prod.precio || 0),
-      imagen: prod.imagen || prod.foto || prod.image || "",
-      descripcion: prod.descripcion || "",
-      cantidad: 1
-    });
-  } else if(i !== -1){
-    c[i].cantidad = Number(c[i].cantidad || 0) + valor;
-
-    if(c[i].cantidad <= 0){
-      c.splice(i, 1);
-    }
+async function cambiar(id, valor){
+  const clave = String(id);
+  let prod = productosData.find(x => String(x.id) === clave);
+  if(!estaDisponible(prod) || verificando.has(clave)) return;
+  if(valor > 0){
+    verificando.add(clave);
+    try{
+      const res = await fetch("/api/productos/" + encodeURIComponent(id) + "?nocache=" + Date.now(), {cache:"no-store"});
+      if(!res.ok) throw new Error("No se pudo verificar el producto");
+      const actual = await res.json();
+      if(!actual || String(actual.id) !== clave) throw new Error("Producto no encontrado");
+      prod = actual;
+      productosData = productosData.map(p => String(p.id) === clave ? actual : p);
+      if(!estaDisponible(prod)){
+        setCarrito(getCarrito().filter(p => String(p.id) !== clave));
+        render();
+        alert("Este producto está agotado.");
+        return;
+      }
+    }catch(e){
+      alert("No se pudo verificar la disponibilidad. Intenta nuevamente.");
+      return;
+    }finally{verificando.delete(clave);}
   }
-
+  let c = getCarrito();
+  const i = c.findIndex(x => String(x.id) === clave);
+  if(i === -1 && valor > 0){
+    c.push({id:prod.id,nombre:prod.nombre,precio:Number(prod.precio || 0),imagen:prod.imagen || prod.foto || prod.image || "",descripcion:prod.descripcion || "",cantidad:1});
+  }else if(i !== -1){
+    c[i].cantidad = Number(c[i].cantidad || 0) + valor;
+    if(c[i].cantidad <= 0){c.splice(i,1);}
+  }
   setCarrito(c);
   render();
 }
-
 async function cargar(){
   const cont = document.getElementById("productos");
-
   try{
-    const [resCategorias, resProductos] = await Promise.all([
-      fetch("/api/categorias?nocache=" + Date.now()),
-      fetch("/api/productos?nocache=" + Date.now())
+    const [resCategorias,resProductos] = await Promise.all([
+      fetch("/api/categorias?nocache=" + Date.now(),{cache:"no-store"}),
+      fetch("/api/productos?nocache=" + Date.now(),{cache:"no-store"})
     ]);
-
     const categorias = await resCategorias.json();
     const productos = await resProductos.json();
-
     const listaCategorias = Array.isArray(categorias) ? categorias : [];
     const listaProductos = Array.isArray(productos) ? productos : [];
-
     categoriaActual = listaCategorias.find(c => String(c.id) === String(categoriaId)) || null;
-
     const slugCategoria = categoriaActual?.slug || "";
     const nombreCategoria = categoriaActual?.nombre || "Categoría";
-
     document.getElementById("tituloCategoria").innerText = nombreCategoria;
     document.title = nombreCategoria;
-
     productosData = listaProductos.filter(p => {
       const categoriaProd = String(p.categoria || "").trim();
       const categoriaIdProd = String(p.categoria_id || "").trim();
-
-      return (
-        String(categoriaProd) === String(slugCategoria) ||
-        String(categoriaProd) === String(categoriaId) ||
-        String(categoriaIdProd) === String(categoriaId) ||
-        String(categoriaIdProd) === String(slugCategoria)
-      );
+      return (String(categoriaProd) === String(slugCategoria) || String(categoriaProd) === String(categoriaId) || String(categoriaIdProd) === String(categoriaId) || String(categoriaIdProd) === String(slugCategoria));
     });
-
+    const agotados = new Set(productosData.filter(p => !estaDisponible(p)).map(p => String(p.id)));
+    if(agotados.size){setCarrito(getCarrito().filter(p => !agotados.has(String(p.id))));}
     render();
-
   }catch(e){
     cont.innerHTML = '<div class="empty">No se pudieron cargar los productos.</div>';
   }
 }
-
 function render(){
   const cont = document.getElementById("productos");
   cont.innerHTML = "";
-
   if(!productosData.length){
     cont.innerHTML = '<div class="empty">No hay productos en esta categoría.</div>';
     actualizarCarrito();
     return;
   }
-
   productosData.forEach(p => {
     const img = p.imagen || p.foto || p.image || "";
     const link = "/producto.html?id=" + encodeURIComponent(p.id);
-
+    const disponible = estaDisponible(p);
+    const contenido = `
+      ${img ? `<img src="${img}" class="card-img">` : `<div class="no-img">📦</div>`}
+      <div class="nombre">${p.nombre}</div>
+      <div class="precio">$${Number(p.precio || 0).toFixed(2)}</div>`;
     cont.innerHTML += `
       <div class="card">
-
-        <a class="link-producto" href="${link}">
-
-          ${img
-            ? `<img src="${img}" class="card-img">`
-            : `<div class="no-img">📦</div>`
-          }
-
-          <div class="nombre">${p.nombre}</div>
-
-          <div class="precio">$${Number(p.precio || 0).toFixed(2)}</div>
-
-        </a>
-
-        <button class="ver-btn" onclick="window.location.href='${link}'">🛒 Ver / Comprar</button>
-
-        <div class="cantidad-temu">
-
-          <button onclick="cambiar('${String(p.id)}',-1)">−</button>
-
-          <span>${cantidadActual(p.id)}</span>
-
-          <button onclick="cambiar('${String(p.id)}',1)">+</button>
-
-        </div>
-
-      </div>
-    `;
+        ${disponible ? `<a class="link-producto" href="${link}">${contenido}</a>` : `<div class="link-producto">${contenido}</div>`}
+        ${disponible ? `
+          <button class="ver-btn" onclick="window.location.href='${link}'">🛒 Ver / Comprar</button>
+          <div class="cantidad-temu">
+            <button onclick="cambiar('${String(p.id)}',-1)">−</button>
+            <span>${cantidadActual(p.id)}</span>
+            <button onclick="cambiar('${String(p.id)}',1)">+</button>
+          </div>` : `<div class="agotado">PRODUCTO AGOTADO</div>`}
+      </div>`;
   });
-
   actualizarCarrito();
 }
-
 actualizarCarrito();
 cargar();
+window.addEventListener("pageshow", e => {if(e.persisted) cargar();});
 </script>
-
 </body>
 </html>
