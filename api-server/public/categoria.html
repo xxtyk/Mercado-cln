@@ -107,6 +107,10 @@ async function cambiar(id, valor){
   setCarrito(c);
   render();
 }
+function perteneceCategoria(p, claves){
+  const adicionales = Array.isArray(p.categorias_ids) ? p.categorias_ids : [];
+  return [p.categoria, p.categoria_id, ...adicionales].some(v => claves.has(String(v ?? "").trim()));
+}
 async function cargar(){
   const cont = document.getElementById("productos");
   try{
@@ -118,16 +122,13 @@ async function cargar(){
     const productos = await resProductos.json();
     const listaCategorias = Array.isArray(categorias) ? categorias : [];
     const listaProductos = Array.isArray(productos) ? productos : [];
-    categoriaActual = listaCategorias.find(c => String(c.id) === String(categoriaId)) || null;
+    categoriaActual = listaCategorias.find(c => String(c.id) === categoriaId || String(c.slug) === categoriaId) || null;
     const slugCategoria = categoriaActual?.slug || "";
     const nombreCategoria = categoriaActual?.nombre || "Categoría";
     document.getElementById("tituloCategoria").innerText = nombreCategoria;
     document.title = nombreCategoria;
-    productosData = listaProductos.filter(p => {
-      const categoriaProd = String(p.categoria || "").trim();
-      const categoriaIdProd = String(p.categoria_id || "").trim();
-      return (String(categoriaProd) === String(slugCategoria) || String(categoriaProd) === String(categoriaId) || String(categoriaIdProd) === String(categoriaId) || String(categoriaIdProd) === String(slugCategoria));
-    });
+    const claves = new Set([categoriaId, categoriaActual?.id, slugCategoria].map(v => String(v ?? "").trim()).filter(Boolean));
+    productosData = listaProductos.filter(p => perteneceCategoria(p, claves));
     const agotados = new Set(productosData.filter(p => !estaDisponible(p)).map(p => String(p.id)));
     if(agotados.size){setCarrito(getCarrito().filter(p => !agotados.has(String(p.id))));}
     render();
